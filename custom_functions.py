@@ -33,10 +33,14 @@ def unc_A(data):
     '''
     Type A uncertainty (standard error of the mean)
 
+    Parameters
+    ----------
     data : list or numpy array
         measurements
-    return : float
-        type A uncertainty
+    
+    Returns
+    -------
+    type A uncertainty : float
     '''
     data = np.array(data)
     n = len(data)
@@ -48,10 +52,12 @@ def unc_A(data):
 
 
 # type B uncertainty for digital instruments
-def unc_B_digital(reading, percent_reading, digits, resolution):    # everything must be in the correct units; works for a single set of conditions only
+def unc_B_digital(reading, percent_reading, digits, resolution, distribution='uniform'):    # everything must be in the correct units; works for a single set of conditions only
     '''
-    Type B uncertainty for digital measurements (the limiting/maximum error is kept)
+    Type B uncertainty for digital measurements (the limiting/maximum error is kept).
 
+    Parameters
+    ----------
     reading : float or array
         measured value
     percent_reading : float
@@ -60,13 +66,14 @@ def unc_B_digital(reading, percent_reading, digits, resolution):    # everything
         number of digits
     resolution : float
         smallest division (least significant digit)
-    return : float or array
-        type B uncertainty
+    
+    Returns
+    -------
+    type B uncertainty : float or array
     '''
-    max_error = abs(reading) * (percent_reading/100) + digits * resolution  # max_error -- limiting (maximum) error
-    u_B = max_error # divide by (3**0.5) for standard error
+    limit = abs(reading) * percent_reading / 100 + digits * resolution
 
-    return u_B
+    return limit / np.sqrt(3) if distribution == 'uniform' else limit
 
 
 # type B uncertainty from reading the smallest division
@@ -86,7 +93,7 @@ def unc_B_reading(data):
 
 
 # Student's coefficient
-def StudCoef(confidence, dof):
+def studet_coef(confidence, dof):
     '''
     Calculation of the corresponding Student's coefficient
 
@@ -119,35 +126,9 @@ def weight_average(data, confidence=0.9973, dof=9):
     weights = 1 / errors**2
     mean = np.sum(weights * values) / np.sum(weights)
     unc = np.sqrt(1 / np.sum(weights))
-    unc = unc * StudCoef(confidence, dof)
+    unc = unc * studet_coef(confidence, dof)
 
     return uf(mean, unc)
-
-
-# loading from df into numpy, needs .T for the correct allocation
-def df_to_numpy_matrix(df, column, dtype=float):
-    '''
-    Converts the selected columns of a dataframe to a numpy array
-
-    df : dataframe
-        dataframe to be converted to a numpy object
-    column : str or list[str]
-        column name (str) or list of column names (list[str])
-    dtype : type
-        data type of the resulting array (default float)
-    return : numpy.ndarray
-        matrix of the selected columns; 1D array if a single column is given
-    '''
-    if isinstance(column, str):
-        column = [column]
-
-    missing = [s for s in column if s not in df.columns]
-    if missing:
-        raise KeyError(f'Missing columns: {missing}')
-
-    data = df[column].to_numpy(dtype=dtype)
-
-    return data[:, 0] if len(column) == 1 else data
 
 
 # ufloat from the arithmetic mean
