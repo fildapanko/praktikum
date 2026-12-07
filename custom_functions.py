@@ -9,6 +9,7 @@ from uncertainties import umath                 # math functions for ufloat
 from scipy.optimize import curve_fit            # fitting
 from scipy import stats                         # Student's coefficient, ...
 
+import fp_custom_functions as fp                # custom functions, available at github.com/fildapanko/fp_custom_functions
 
 # downloads path
 '''
